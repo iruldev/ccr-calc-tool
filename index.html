@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTERNAL - Hitung CCR</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--fg:#14181f;--muted:#5d6675;--border:#dde1e8;--accent:#2563eb;--ok:#15803d;--okbg:#e7f6ec;--bad:#b91c1c;--badbg:#fdeaea;--warn:#92400e;--warnbg:#fff4de}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#171b23;--fg:#e8ebf1;--muted:#9aa4b5;--border:#2a303c;--accent:#6ea0ff;--ok:#5fd08a;--okbg:#12261b;--bad:#ff8a8a;--badbg:#2b1616;--warn:#f3c277;--warnbg:#2a2113}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:0 16px 40px}
+  h1{font-size:18px;margin:0;padding:14px 0 8px}
+  /* hasil selalu terlihat di atas */
+  .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:0 0 10px}
+  .answer{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:12px 16px;text-align:center}
+  .answer .lbl{color:var(--muted);font-size:13px}
+  .answer .num{font-size:52px;font-weight:800;color:var(--accent);line-height:1.1}
+  .answer .hint{color:var(--muted);font-size:13px}
+  .answer.err .num{color:var(--muted)}
+  .answer .errmsg{color:var(--bad);font-size:15px;font-weight:600;margin-top:4px}
+  .msg{border-radius:10px;padding:9px 12px;margin-top:8px;font-size:14px}
+  .msg.ok{background:var(--okbg);color:var(--ok)} .msg.bad{background:var(--badbg);color:var(--bad)} .msg.warn{background:var(--warnbg);color:var(--warn)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+  label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+  label.first{margin-top:0}
+  input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:17px}
+  input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  input.bad{border-color:var(--bad)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:15px}
+  .row:last-child{border:0}
+  .row b{white-space:nowrap}
+  h2{font-size:15px;margin:0 0 6px}
+  details summary{cursor:pointer;color:var(--accent);font-size:14px}
+  .small{font-size:13px;color:var(--muted)}
+  ol.how{margin:8px 0 0;padding:0;list-style:none;counter-reset:s}
+  ol.how li{counter-increment:s;position:relative;padding:0 0 14px 38px;margin:0}
+  ol.how li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  ol.how li::after{content:"";position:absolute;left:12px;top:30px;bottom:2px;width:2px;background:var(--border)}
+  ol.how li:last-child::after{display:none}
+  ol.how .t{font-weight:650;font-size:15px}
+  ol.how .eq{margin:3px 0;padding:6px 10px;background:var(--bg);border-radius:8px;font-size:14.5px}
+  ol.how .why{font-size:13px;color:var(--muted)}
+  button{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:10px;font:inherit;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hitung CCR</h1>
+
+  <!-- HASIL (di atas, menempel) -->
+  <div class="top">
+    <div class="msg warn" id="jsstatus" style="margin:0 0 8px"><b>Kalkulator belum aktif.</b> Panel ini tampaknya tidak menjalankan JavaScript, jadi yang tampil hanya <b>contoh hasil bawaan</b> (14.439 nomor) dan kolom tidak bisa diubah. Buka file ini langsung di browser Anda (Chrome/Edge/Safari) supaya bisa dipakai.</div>
+    <div class="answer" id="answer">
+      <div class="lbl">CCR yang perlu diset</div>
+      <div class="num" id="ccr">480</div>
+      <div class="hint" id="ccrHint">sudah termasuk cadangan 10%</div>
+      <div class="errmsg" id="errmsg"></div>
+    </div>
+    <div id="verdict"><div class="msg bad"><b>CCR sistem 300 kurang.</b> Selesai jam 10:31, terlambat 47 menit dari batas 09:45. Perlu dinaikkan ke 480.</div></div>
+  </div>
+
+  <div class="card">
+    <label class="first" for="nums">Berapa nomor yang harus ditelepon?</label>
+    <input id="nums" type="number" min="1" inputmode="numeric" value="14439">
+    <div class="two">
+      <div><label for="start">Mulai jam</label><input id="start" type="time" value="08:00"></div>
+      <div><label for="deadline">Harus selesai jam</label><input id="deadline" type="time" value="09:45"></div>
+    </div>
+    <label for="sys">CCR di sistem sekarang</label>
+    <input id="sys" type="number" min="1" inputmode="numeric" value="300">
+  </div>
+
+  <div class="card">
+    <h2>Rinciannya</h2>
+    <div class="row"><span>Perkiraan total panggilan (termasuk retry)</span><b id="dAtt">±47.793</b></div>
+    <div class="row"><span>Waktu tersedia</span><b id="dWin">1 jam 45 menit</b></div>
+    <div class="row"><span>Selesai jam berapa dengan CCR sekarang</span><b id="dFin">10:31</b></div>
+  </div>
+
+  <div class="card">
+    <h2>Kenapa angkanya segitu? Ini cara hitungnya</h2>
+    <div id="how"><p class="small" style="margin-top:0"><b>Rumus ringkas:</b> CCR = (nomor × attempt per nomor × detik per attempt) ÷ waktu tersedia ÷ slot terpakai × (1 + cadangan)</p><ol class="how"><li><div class="t">Berapa banyak panggilan?</div><div class="eq">14.439 nomor × 3,31 attempt per nomor = <b>47.793 panggilan</b></div><div class="why">Nomor yang tidak diangkat ditelepon ulang (maksimal beberapa kali), jadi satu nomor rata-rata ditelepon lebih dari sekali. Di data historis, rata-ratanya ±3,31 kali.</div></li><li><div class="t">Berapa lama satu panggilan memakai slot?</div><div class="eq">47.793 × 20,9 detik = <b>998.876 detik-slot</b> total kerja</div><div class="why">20,9 detik adalah lama satu panggilan menahan satu slot CCR, dihitung dari mulai dial sampai selesai. Bukan lama bicara: kebanyakan panggilan tidak diangkat dan selesai setelah dering ±20 detik.</div></li><li><div class="t">Berapa waktu yang tersedia?</div><div class="eq">08:00 sampai 09:45 = 1 jam 45 menit = <b>6.300 detik</b></div><div class="why">Semua panggilan harus selesai dalam rentang ini.</div></li><li><div class="t">Berapa slot kalau tidak pernah menganggur?</div><div class="eq">998.876 ÷ 6.300 = <b>158,55 slot</b></div><div class="why">Ini batas bawah teoretis. Kalau 1 slot tidak pernah kosong sedetik pun, cukup segini. Kenyataannya tidak begitu, jadi lanjut ke langkah berikut.</div></li><li><div class="t">Koreksi: slot ternyata sering menganggur</div><div class="eq">158,55 ÷ 0,366 = <b>433,2 slot</b> (angka pas, tanpa sisa)</div><div class="why">Slot hanya terpakai 36,6% dari CCR yang diset. Telepon datang bergelombang (ramai lalu sepi) dan retry punya jeda. Angka ini diukur dari satu hari operasional sebelumnya: dengan CCR 200, rata-rata hanya ±73 slot yang terisi. Jadi CCR harus jauh lebih besar dari kebutuhan rata-rata.</div></li><li><div class="t">Tambah cadangan</div><div class="eq">433,2 × 1,10 = 476,5 → dibulatkan ke atas (kelipatan 5) = <b>480</b></div><div class="why">Cadangan 10% untuk jaga-jaga kalau jumlah panggilan naik atau lebih banyak yang tidak diangkat. <b>Angka 480 inilah yang ditampilkan di atas.</b></div></li><li><div class="t">Kalau CCR tetap 300, selesai jam berapa?</div><div class="eq">998.876 ÷ (300 × 0,366) = 9.097 detik = 2 jam 32 menit → selesai jam <b>10:31</b></div><div class="why">Dibandingkan batas 09:45: <b>terlambat 47 menit</b>.</div></li></ol></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Pengaturan lanjutan (biasanya tidak perlu diubah)</summary>
+      <div style="margin-top:10px">
+        <div class="two">
+          <div><label class="first" for="apt">Attempt per nomor</label><input id="apt" type="number" step="0.01" min="1" value="3.31"></div>
+          <div><label class="first" for="hold">Detik per attempt</label><input id="hold" type="number" step="0.1" min="1" value="20.9"></div>
+        </div>
+        <div class="two">
+          <div><label for="util">Slot terpakai (%)</label><input id="util" type="number" step="0.1" min="1" max="100" value="36.6"></div>
+          <div><label for="buf">Cadangan (%)</label><input id="buf" type="number" step="1" min="0" value="10"></div>
+        </div>
+        <p class="small">Bawaan diambil dari data historis satu hari operasional: 3,31 attempt per nomor, 20,9 detik per attempt, slot terpakai 36,6%, cadangan 10%. Ubah bila kondisi Anda berbeda.</p>
+        <button type="button" id="reset">Kembalikan bawaan</button>
+      </div>
+    </details>
+  </div>
+
+  <p class="small">Ini perkiraan dari data historis, bukan simulasi. Batas dari penyedia layanan telepon belum dicek di sini.</p>
+</main>
+
+<script>
+// tampilkan error JS di halaman bila ada, supaya mudah didiagnosis
+window.addEventListener('error',e=>{const b=document.getElementById('jsstatus');if(b){b.style.display='';b.innerHTML='<b>Terjadi error:</b> '+String(e.message).replace(/</g,'&lt;')}});
+const DEF={nums:14439,start:'08:00',deadline:'09:45',sys:300,apt:3.31,hold:20.9,util:36.6,buf:10};
+const $=id=>document.getElementById(id);
+const nf=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:0});
+const sec=t=>{const p=t.split(':').map(Number);return (p[0]||0)*3600+(p[1]||0)*60+(p[2]||0)};
+const clock=s=>{s=Math.round(s);const d=Math.floor(s/86400);s=s%86400;return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+(d?' (+'+d+' hari)':'')};
+const dur=s=>{const m=Math.round(s/60);return m<60?m+' menit':(Math.floor(m/60)+' jam'+(m%60?' '+m%60+' menit':''))};
+const ceil5=n=>Math.ceil(n/5)*5;
+const pos=v=>Number.isFinite(v)&&v>0;
+
+// validasi: kembalikan {field,msg} untuk kolom pertama yang bermasalah
+function validate(p){
+  if(!pos(p.nums)) return {field:'nums',msg:'Isi jumlah nomor yang harus ditelepon.'};
+  if(!p.start) return {field:'start',msg:'Isi jam mulai.'};
+  if(!p.deadline) return {field:'deadline',msg:'Isi jam harus selesai.'};
+  if(!(sec(p.deadline)>sec(p.start))) return {field:'deadline',msg:'Jam selesai harus setelah jam mulai.'};
+  if(!pos(p.apt)) return {field:'apt',msg:'Pengaturan lanjutan: isi attempt per nomor.'};
+  if(!pos(p.hold)) return {field:'hold',msg:'Pengaturan lanjutan: isi detik per attempt.'};
+  if(!pos(p.util)||p.util>100) return {field:'util',msg:'Pengaturan lanjutan: slot terpakai harus 1–100%.'};
+  return null;
+}
+// fungsi murni (diuji)
+function calc(p){
+  const win=sec(p.deadline)-sec(p.start);
+  const att=p.nums*p.apt, work=att*p.hold, u=p.util/100, f=1+(p.buf||0)/100;
+  return {win,att,work,
+    need:ceil5(work/win/u*f),
+    finishAt:cap=>work/(cap*u),
+    needFor:w=>ceil5(work/w/u*f)};
+}
+window.__calc=calc; window.__validate=validate;
+
+function read(){const n=id=>$(id).value===''?NaN:+$(id).value;
+  return{nums:n('nums'),start:$('start').value,deadline:$('deadline').value,sys:n('sys'),apt:n('apt'),hold:n('hold'),util:n('util'),buf:isNaN(n('buf'))?0:n('buf')}}
+function save(p){try{history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(p)))}catch(e){}}
+
+function render(){
+  const p=read(); save(p);
+  document.querySelectorAll('input').forEach(i=>i.classList.remove('bad'));
+  const err=validate(p);
+  const ans=$('answer');
+  if(err){
+    ans.classList.add('err'); $('ccr').textContent='–'; $('ccrHint').textContent='';
+    $('errmsg').textContent=err.msg; $('verdict').innerHTML='';
+    $(err.field).classList.add('bad');
+    ['dAtt','dWin','dFin'].forEach(i=>$(i).textContent='–');
+    $('how').innerHTML='<p class="small">Lengkapi isian di atas dulu. Cara hitungnya akan muncul di sini.</p>'; return;
+  }
+  ans.classList.remove('err'); $('errmsg').textContent='';
+  const r=calc(p);
+  $('ccr').textContent=nf(r.need);
+  $('ccrHint').textContent='sudah termasuk cadangan '+(p.buf||0)+'%';
+  $('dAtt').textContent='±'+nf(r.att);
+  $('dWin').textContent=dur(r.win);
+  if(pos(p.sys)){
+    const fin=sec(p.start)+r.finishAt(p.sys), late=fin-sec(p.deadline);
+    $('dFin').textContent=clock(fin);
+    $('verdict').innerHTML= late<=0
+      ? `<div class="msg ok"><b>CCR sistem ${nf(p.sys)} sudah cukup.</b> Perkiraan selesai jam ${clock(fin)}.</div>`
+      : `<div class="msg bad"><b>CCR sistem ${nf(p.sys)} kurang.</b> Selesai jam ${clock(fin)}, terlambat ${dur(late)} dari batas ${p.deadline}. Perlu dinaikkan ke ${nf(r.need)}.</div>`;
+  } else {
+    $('dFin').textContent='–';
+    $('verdict').innerHTML='<div class="msg warn">Isi “CCR di sistem sekarang” untuk melihat apakah sudah cukup.</div>';
+    $('sys').classList.add('bad');
+  }
+  renderHow(p,r);
+}
+
+// penjelasan cara hitung, memakai angka yang sedang diisi
+const nf1=n=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:2});
+const nf2c=n=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf3=n=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:3,maximumFractionDigits:3});
+function renderHow(p,r){
+  const u=p.util/100, f=1+(p.buf||0)/100;
+  const theo=r.work/r.win, pas=theo/u, aman=pas*f;
+  const steps=[];
+  steps.push(['Berapa banyak panggilan?',
+    `${nf(p.nums)} nomor × ${nf2(p.apt)} attempt per nomor = <b>${nf(r.att)} panggilan</b>`,
+    'Nomor yang tidak diangkat ditelepon ulang (maksimal beberapa kali), jadi satu nomor rata-rata ditelepon lebih dari sekali. Di data historis, rata-ratanya ±3,31 kali.']);
+  steps.push(['Berapa lama satu panggilan memakai slot?',
+    `${nf(r.att)} × ${nf1(p.hold)} detik = <b>${nf(r.work)} detik-slot</b> total kerja`,
+    `${nf1(p.hold)} detik adalah lama satu panggilan menahan satu slot CCR, dihitung dari mulai dial sampai selesai. Bukan lama bicara: kebanyakan panggilan tidak diangkat dan selesai setelah dering ±20 detik.`]);
+  steps.push(['Berapa waktu yang tersedia?',
+    `${p.start} sampai ${p.deadline} = ${dur(r.win)} = <b>${nf(r.win)} detik</b>`,
+    'Semua panggilan harus selesai dalam rentang ini.']);
+  steps.push(['Berapa slot kalau tidak pernah menganggur?',
+    `${nf(r.work)} ÷ ${nf(r.win)} = <b>${nf2(theo)} slot</b>`,
+    'Ini batas bawah teoretis. Kalau 1 slot tidak pernah kosong sedetik pun, cukup segini. Kenyataannya tidak begitu, jadi lanjut ke langkah berikut.']);
+  steps.push(['Koreksi: slot ternyata sering menganggur',
+    `${nf2(theo)} ÷ ${nf3(u)} = <b>${nf1(pas)} slot</b> (angka pas, tanpa sisa)`,
+    `Slot hanya terpakai ${nf1(p.util)}% dari CCR yang diset. Telepon datang bergelombang (ramai lalu sepi) dan retry punya jeda. Angka ini diukur dari satu hari operasional sebelumnya: dengan CCR 200, rata-rata hanya ±73 slot yang terisi. Jadi CCR harus jauh lebih besar dari kebutuhan rata-rata.`]);
+  steps.push(['Tambah cadangan',
+    `${nf1(pas)} × ${nf2c(f)} = ${nf1(aman)} → dibulatkan ke atas (kelipatan 5) = <b>${nf(r.need)}</b>`,
+    `Cadangan ${p.buf||0}% untuk jaga-jaga kalau jumlah panggilan naik atau lebih banyak yang tidak diangkat. <b>Angka ${nf(r.need)} inilah yang ditampilkan di atas.</b>`]);
+  if(pos(p.sys)){
+    const secs=r.work/(p.sys*u), fin=sec(p.start)+secs;
+    steps.push(['Kalau CCR tetap '+nf(p.sys)+', selesai jam berapa?',
+      `${nf(r.work)} ÷ (${nf(p.sys)} × ${nf3(u)}) = ${nf(secs)} detik = ${dur(secs)} → selesai jam <b>${clock(fin)}</b>`,
+      `Dibandingkan batas ${p.deadline}: ${fin<=sec(p.deadline)?'<b>tepat waktu</b>.':'<b>terlambat '+dur(fin-sec(p.deadline))+'</b>.'}`]);
+  }
+  $('how').innerHTML=
+    `<p class="small" style="margin-top:0"><b>Rumus ringkas:</b> CCR = (nomor × attempt per nomor × detik per attempt) ÷ waktu tersedia ÷ slot terpakai × (1 + cadangan)</p><ol class="how">`+
+    steps.map(s=>`<li><div class="t">${s[0]}</div><div class="eq">${s[1]}</div><div class="why">${s[2]}</div></li>`).join('')+`</ol>`;
+}
+
+function load(){
+  let p=Object.assign({},DEF);
+  try{if(location.hash.length>2) p=Object.assign(p,JSON.parse(decodeURIComponent(location.hash.slice(1))));}catch(e){}
+  Object.keys(DEF).forEach(k=>{$(k).value=(p[k]==null||Number.isNaN(p[k]))?DEF[k]:p[k]});
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',render));
+$('reset').addEventListener('click',()=>{Object.keys(DEF).forEach(k=>$(k).value=DEF[k]);render()});
+load();render();
+$('jsstatus').style.display='none';   // JS jalan: sembunyikan banner peringatan
+</script>
+</body>
+</html>
