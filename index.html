@@ -60,7 +60,7 @@
       <div class="hint" id="ccrHint">sudah termasuk cadangan 10%</div>
       <div class="errmsg" id="errmsg"></div>
     </div>
-    <div id="verdict"><div class="msg bad"><b>CCR sistem 300 kurang.</b> Selesai jam 10:31, terlambat 47 menit dari batas 09:45. Perlu dinaikkan ke 480.</div></div>
+    <div id="verdict"><div class="msg ok"><b>CCR sistem 500 sudah cukup.</b> Perkiraan selesai jam 09:30.</div></div>
   </div>
 
   <div class="card">
@@ -71,19 +71,21 @@
       <div><label for="deadline">Harus selesai jam</label><input id="deadline" type="time" value="09:45"></div>
     </div>
     <label for="sys">CCR di sistem sekarang</label>
-    <input id="sys" type="number" min="1" inputmode="numeric" value="300">
+    <input id="sys" type="number" min="1" inputmode="numeric" value="500">
+    <label for="dly">Jeda retry (detik)</label>
+    <input id="dly" type="number" min="60" max="86400" inputmode="numeric" value="300">
   </div>
 
   <div class="card">
     <h2>Rinciannya</h2>
     <div class="row"><span>Perkiraan total panggilan (termasuk retry)</span><b id="dAtt">±47.793</b></div>
     <div class="row"><span>Waktu tersedia</span><b id="dWin">1 jam 45 menit</b></div>
-    <div class="row"><span>Selesai jam berapa dengan CCR sekarang</span><b id="dFin">10:31</b></div>
+    <div class="row"><span>Selesai jam berapa dengan CCR sekarang</span><b id="dFin">09:30</b></div>
   </div>
 
   <div class="card">
     <h2>Kenapa angkanya segitu? Ini cara hitungnya</h2>
-    <div id="how"><p class="small" style="margin-top:0"><b>Rumus ringkas:</b> CCR = (nomor × attempt per nomor × detik per attempt) ÷ waktu tersedia ÷ slot terpakai × (1 + cadangan)</p><ol class="how"><li><div class="t">Berapa banyak panggilan?</div><div class="eq">14.439 nomor × 3,31 attempt per nomor = <b>47.793 panggilan</b></div><div class="why">Nomor yang tidak diangkat ditelepon ulang (maksimal beberapa kali), jadi satu nomor rata-rata ditelepon lebih dari sekali. Di data historis, rata-ratanya ±3,31 kali.</div></li><li><div class="t">Berapa lama satu panggilan memakai slot?</div><div class="eq">47.793 × 20,9 detik = <b>998.876 detik-slot</b> total kerja</div><div class="why">20,9 detik adalah lama satu panggilan menahan satu slot CCR, dihitung dari mulai dial sampai selesai. Bukan lama bicara: kebanyakan panggilan tidak diangkat dan selesai setelah dering ±20 detik.</div></li><li><div class="t">Berapa waktu yang tersedia?</div><div class="eq">08:00 sampai 09:45 = 1 jam 45 menit = <b>6.300 detik</b></div><div class="why">Semua panggilan harus selesai dalam rentang ini.</div></li><li><div class="t">Berapa slot kalau tidak pernah menganggur?</div><div class="eq">998.876 ÷ 6.300 = <b>158,55 slot</b></div><div class="why">Ini batas bawah teoretis. Kalau 1 slot tidak pernah kosong sedetik pun, cukup segini. Kenyataannya tidak begitu, jadi lanjut ke langkah berikut.</div></li><li><div class="t">Koreksi: slot ternyata sering menganggur</div><div class="eq">158,55 ÷ 0,366 = <b>433,2 slot</b> (angka pas, tanpa sisa)</div><div class="why">Slot hanya terpakai 36,6% dari CCR yang diset. Telepon datang bergelombang (ramai lalu sepi) dan retry punya jeda. Angka ini diukur dari satu hari operasional sebelumnya: dengan CCR 200, rata-rata hanya ±73 slot yang terisi. Jadi CCR harus jauh lebih besar dari kebutuhan rata-rata.</div></li><li><div class="t">Tambah cadangan</div><div class="eq">433,2 × 1,10 = 476,5 → dibulatkan ke atas (kelipatan 5) = <b>480</b></div><div class="why">Cadangan 10% untuk jaga-jaga kalau jumlah panggilan naik atau lebih banyak yang tidak diangkat. <b>Angka 480 inilah yang ditampilkan di atas.</b></div></li><li><div class="t">Kalau CCR tetap 300, selesai jam berapa?</div><div class="eq">998.876 ÷ (300 × 0,366) = 9.097 detik = 2 jam 32 menit → selesai jam <b>10:31</b></div><div class="why">Dibandingkan batas 09:45: <b>terlambat 47 menit</b>.</div></li></ol></div>
+    <div id="how"><p class="small" style="margin-top:0"><b>Rumus ringkas:</b> CCR = (nomor × attempt per nomor × detik per attempt) ÷ (waktu tersedia − (maks attempt − 1) × (jeda retry − 300)) ÷ slot terpakai × (1 + cadangan)</p><ol class="how"><li><div class="t">Berapa banyak panggilan?</div><div class="eq">14.439 nomor × 3,31 attempt per nomor = <b>47.793 panggilan</b></div><div class="why">Nomor yang tidak diangkat ditelepon ulang (maksimal beberapa kali), jadi satu nomor rata-rata ditelepon lebih dari sekali. Di data historis, rata-ratanya ±3,31 kali.</div></li><li><div class="t">Berapa lama satu panggilan memakai slot?</div><div class="eq">47.793 × 20,9 detik = <b>998.876 detik-slot</b> total kerja</div><div class="why">20,9 detik adalah lama satu panggilan menahan satu slot CCR, dihitung dari mulai dial sampai selesai. Bukan lama bicara: kebanyakan panggilan tidak diangkat dan selesai setelah dering ±20 detik.</div></li><li><div class="t">Berapa waktu yang tersedia?</div><div class="eq">08:00 sampai 09:45 = 1 jam 45 menit = <b>6.300 detik</b></div><div class="why">Semua panggilan harus selesai dalam rentang ini.</div></li><li><div class="t">Koreksi jeda retry (300 detik)</div><div class="eq">(300 − 300) × 3 gelombang retry = +0 detik (0 menit) → waktu efektif = 6.300 − 0 = <b>6.300 detik</b></div><div class="why">Retry dilepas per gelombang: gelombang berikutnya baru jalan setelah gelombang sebelumnya selesai di-dial, dan tiap task menunggu jeda retry (± 300 + 30 detik) sebelum boleh dial lagi. Waktu tunggu ini <b>tidak bisa dipercepat dengan CCR</b>. Data referensi diukur pada jeda 300 detik, jadi selisihnya dikalikan jumlah gelombang (3). Ini perkiraan struktural, belum diuji pada volume besar.</div></li><li><div class="t">Berapa slot kalau tidak pernah menganggur?</div><div class="eq">998.876 ÷ 6.300 = <b>158,55 slot</b></div><div class="why">Ini batas bawah teoretis. Kalau 1 slot tidak pernah kosong sedetik pun, cukup segini. Kenyataannya tidak begitu, jadi lanjut ke langkah berikut.</div></li><li><div class="t">Koreksi: slot ternyata sering menganggur</div><div class="eq">158,55 ÷ 0,366 = <b>433,2 slot</b> (angka pas, tanpa sisa)</div><div class="why">Slot hanya terpakai 36,6% dari CCR yang diset. Telepon datang bergelombang (ramai lalu sepi) dan retry punya jeda. Angka ini diukur dari satu hari operasional sebelumnya: dengan CCR 200, rata-rata hanya ±73 slot yang terisi. Jadi CCR harus jauh lebih besar dari kebutuhan rata-rata.</div></li><li><div class="t">Tambah cadangan</div><div class="eq">433,2 × 1,10 = 476,5 → dibulatkan ke atas (kelipatan 5) = <b>480</b></div><div class="why">Cadangan 10% untuk jaga-jaga kalau jumlah panggilan naik atau lebih banyak yang tidak diangkat. <b>Angka 480 inilah yang ditampilkan di atas.</b></div></li><li><div class="t">Kalau CCR tetap 500, selesai jam berapa?</div><div class="eq">998.876 ÷ (500 × 0,366) + 0 = 5.458 detik = 1 jam 31 menit → selesai jam <b>09:30</b></div><div class="why">Dibandingkan batas 09:45: <b>tepat waktu</b>.</div></li></ol></div>
   </div>
 
   <div class="card">
@@ -98,19 +100,25 @@
           <div><label for="util">Slot terpakai (%)</label><input id="util" type="number" step="0.1" min="1" max="100" value="36.6"></div>
           <div><label for="buf">Cadangan (%)</label><input id="buf" type="number" step="1" min="0" value="10"></div>
         </div>
-        <p class="small">Bawaan diambil dari data historis satu hari operasional: 3,31 attempt per nomor, 20,9 detik per attempt, slot terpakai 36,6%, cadangan 10%. Ubah bila kondisi Anda berbeda.</p>
+        <div class="two">
+          <div><label for="mxa">Maks attempt per nomor</label><input id="mxa" type="number" step="1" min="1" max="10" value="4"></div>
+          <div></div>
+        </div>
+        <p class="small">Bawaan diambil dari data historis satu hari operasional (jeda retry saat itu 300 detik): 3,31 attempt per nomor, 20,9 detik per attempt, slot terpakai 36,6%, cadangan 10%, maks 4 attempt. Ubah bila kondisi Anda berbeda.</p>
         <button type="button" id="reset">Kembalikan bawaan</button>
       </div>
     </details>
   </div>
 
-  <p class="small">Ini perkiraan dari data historis, bukan simulasi. Batas dari penyedia layanan telepon belum dicek di sini.</p>
+  <p class="small">Ini perkiraan dari data historis, bukan simulasi. Efek jeda retry dihitung dari struktur gelombang retry dan belum diuji pada volume besar. Batas dari penyedia layanan telepon belum dicek di sini.</p>
+  <p class="small"><b>Penting:</b> bila pelepasan retry oleh scheduler terhenti (stall), CCR berapa pun tidak menolong. Pastikan <code>window_end</code> kampanye sama dengan batas waktu Anda.</p>
 </main>
 
 <script>
 // tampilkan error JS di halaman bila ada, supaya mudah didiagnosis
 window.addEventListener('error',e=>{const b=document.getElementById('jsstatus');if(b){b.style.display='';b.innerHTML='<b>Terjadi error:</b> '+String(e.message).replace(/</g,'&lt;')}});
-const DEF={nums:14439,start:'08:00',deadline:'09:45',sys:300,apt:3.31,hold:20.9,util:36.6,buf:10};
+const DEF={nums:14439,start:'08:00',deadline:'09:45',sys:500,dly:300,apt:3.31,hold:20.9,util:36.6,buf:10,mxa:4};
+const D0=300;   // jeda retry saat data referensi (utilisasi 36,6%) diukur
 const $=id=>document.getElementById(id);
 const nf=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:0});
 const sec=t=>{const p=t.split(':').map(Number);return (p[0]||0)*3600+(p[1]||0)*60+(p[2]||0)};
@@ -128,21 +136,30 @@ function validate(p){
   if(!pos(p.apt)) return {field:'apt',msg:'Pengaturan lanjutan: isi attempt per nomor.'};
   if(!pos(p.hold)) return {field:'hold',msg:'Pengaturan lanjutan: isi detik per attempt.'};
   if(!pos(p.util)||p.util>100) return {field:'util',msg:'Pengaturan lanjutan: slot terpakai harus 1–100%.'};
+  if(!(Number.isFinite(p.dly)&&p.dly>=60&&p.dly<=86400)) return {field:'dly',msg:'Jeda retry harus 60–86.400 detik (batas setting).'};
+  if(!(Number.isInteger(p.mxa)&&p.mxa>=1&&p.mxa<=10)) return {field:'mxa',msg:'Pengaturan lanjutan: maks attempt 1–10.'};
+  // pengecekan mustahil: satu nomor harus melewati semua attempt-nya, tiap retry menunggu >= jeda retry.
+  const win=sec(p.deadline)-sec(p.start);
+  const floor1=(p.mxa-1)*(p.dly+30)+p.mxa*p.hold;
+  if(floor1>win) return {field:'dly',msg:'Mustahil selesai berapa pun CCR: satu nomor butuh minimal '+dur(floor1)+' ('+p.mxa+' attempt, jeda retry '+nf(p.dly)+' detik), sedangkan waktunya hanya '+dur(win)+'.'};
+  if(win-(p.mxa-1)*(p.dly-D0)<=0) return {field:'dly',msg:'Jeda retry terlalu panjang untuk jendela waktu ini. Perkecil jeda retry atau undurkan batas waktu.'};
   return null;
 }
 // fungsi murni (diuji)
 function calc(p){
   const win=sec(p.deadline)-sec(p.start);
+  // tiap gelombang retry menunggu +-(jeda retry + 30 dtk); data referensi diukur pada jeda 300.
+  const shift=(p.mxa-1)*(p.dly-D0);
+  const winEff=win-shift;
   const att=p.nums*p.apt, work=att*p.hold, u=p.util/100, f=1+(p.buf||0)/100;
-  return {win,att,work,
-    need:ceil5(work/win/u*f),
-    finishAt:cap=>work/(cap*u),
-    needFor:w=>ceil5(work/w/u*f)};
+  return {win,winEff,shift,att,work,
+    need:ceil5(work/winEff/u*f),
+    finishAt:cap=>work/(cap*u)+shift};
 }
 window.__calc=calc; window.__validate=validate;
 
 function read(){const n=id=>$(id).value===''?NaN:+$(id).value;
-  return{nums:n('nums'),start:$('start').value,deadline:$('deadline').value,sys:n('sys'),apt:n('apt'),hold:n('hold'),util:n('util'),buf:isNaN(n('buf'))?0:n('buf')}}
+  return{nums:n('nums'),start:$('start').value,deadline:$('deadline').value,sys:n('sys'),dly:n('dly'),apt:n('apt'),hold:n('hold'),util:n('util'),buf:isNaN(n('buf'))?0:n('buf'),mxa:n('mxa')}}
 function save(p){try{history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(p)))}catch(e){}}
 
 function render(){
@@ -184,7 +201,7 @@ const nf2c=n=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:2,maximumF
 const nf3=n=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:3,maximumFractionDigits:3});
 function renderHow(p,r){
   const u=p.util/100, f=1+(p.buf||0)/100;
-  const theo=r.work/r.win, pas=theo/u, aman=pas*f;
+  const theo=r.work/r.winEff, pas=theo/u, aman=pas*f;
   const steps=[];
   steps.push(['Berapa banyak panggilan?',
     `${nf(p.nums)} nomor × ${nf2(p.apt)} attempt per nomor = <b>${nf(r.att)} panggilan</b>`,
@@ -195,8 +212,12 @@ function renderHow(p,r){
   steps.push(['Berapa waktu yang tersedia?',
     `${p.start} sampai ${p.deadline} = ${dur(r.win)} = <b>${nf(r.win)} detik</b>`,
     'Semua panggilan harus selesai dalam rentang ini.']);
+  const gel=p.mxa-1, ab=Math.abs(r.shift);
+  steps.push(['Koreksi jeda retry ('+nf(p.dly)+' detik)',
+    `(${nf(p.dly)} − ${D0}) × ${gel} gelombang retry = ${r.shift>=0?'+':'−'}${nf(ab)} detik (${dur(ab)}) → waktu efektif = ${nf(r.win)} ${r.shift>=0?'−':'+'} ${nf(ab)} = <b>${nf(r.winEff)} detik</b>`,
+    `Retry dilepas per gelombang: gelombang berikutnya baru jalan setelah gelombang sebelumnya selesai di-dial, dan tiap task menunggu jeda retry (± ${nf(p.dly)} + 30 detik) sebelum boleh dial lagi. Waktu tunggu ini <b>tidak bisa dipercepat dengan CCR</b>. Data referensi diukur pada jeda ${D0} detik, jadi selisihnya dikalikan jumlah gelombang (${gel}). Ini perkiraan struktural, belum diuji pada volume besar.`]);
   steps.push(['Berapa slot kalau tidak pernah menganggur?',
-    `${nf(r.work)} ÷ ${nf(r.win)} = <b>${nf2(theo)} slot</b>`,
+    `${nf(r.work)} ÷ ${nf(r.winEff)} = <b>${nf2(theo)} slot</b>`,
     'Ini batas bawah teoretis. Kalau 1 slot tidak pernah kosong sedetik pun, cukup segini. Kenyataannya tidak begitu, jadi lanjut ke langkah berikut.']);
   steps.push(['Koreksi: slot ternyata sering menganggur',
     `${nf2(theo)} ÷ ${nf3(u)} = <b>${nf1(pas)} slot</b> (angka pas, tanpa sisa)`,
@@ -205,13 +226,13 @@ function renderHow(p,r){
     `${nf1(pas)} × ${nf2c(f)} = ${nf1(aman)} → dibulatkan ke atas (kelipatan 5) = <b>${nf(r.need)}</b>`,
     `Cadangan ${p.buf||0}% untuk jaga-jaga kalau jumlah panggilan naik atau lebih banyak yang tidak diangkat. <b>Angka ${nf(r.need)} inilah yang ditampilkan di atas.</b>`]);
   if(pos(p.sys)){
-    const secs=r.work/(p.sys*u), fin=sec(p.start)+secs;
+    const secs=r.work/(p.sys*u)+r.shift, fin=sec(p.start)+secs;
     steps.push(['Kalau CCR tetap '+nf(p.sys)+', selesai jam berapa?',
-      `${nf(r.work)} ÷ (${nf(p.sys)} × ${nf3(u)}) = ${nf(secs)} detik = ${dur(secs)} → selesai jam <b>${clock(fin)}</b>`,
+      `${nf(r.work)} ÷ (${nf(p.sys)} × ${nf3(u)}) ${r.shift>=0?'+':'−'} ${nf(ab)} = ${nf(secs)} detik = ${dur(secs)} → selesai jam <b>${clock(fin)}</b>`,
       `Dibandingkan batas ${p.deadline}: ${fin<=sec(p.deadline)?'<b>tepat waktu</b>.':'<b>terlambat '+dur(fin-sec(p.deadline))+'</b>.'}`]);
   }
   $('how').innerHTML=
-    `<p class="small" style="margin-top:0"><b>Rumus ringkas:</b> CCR = (nomor × attempt per nomor × detik per attempt) ÷ waktu tersedia ÷ slot terpakai × (1 + cadangan)</p><ol class="how">`+
+    `<p class="small" style="margin-top:0"><b>Rumus ringkas:</b> CCR = (nomor × attempt per nomor × detik per attempt) ÷ (waktu tersedia − (maks attempt − 1) × (jeda retry − 300)) ÷ slot terpakai × (1 + cadangan)</p><ol class="how">`+
     steps.map(s=>`<li><div class="t">${s[0]}</div><div class="eq">${s[1]}</div><div class="why">${s[2]}</div></li>`).join('')+`</ol>`;
 }
 
